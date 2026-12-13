@@ -17,7 +17,8 @@ class Readout < Formula
     system "xcodebuild", "-project", "Readout.xcodeproj", "-scheme", "Readout",
            "-configuration", "Release", "-derivedDataPath", "build",
            "-IDEPackageSupportDisableManifestSandbox=1",
-           "-IDEPackageSupportDisablePluginExecutionSandbox=1"
+           "-IDEPackageSupportDisablePluginExecutionSandbox=1",
+           "OTHER_SWIFT_FLAGS=$(inherited) -disable-sandbox"
     prefix.install "build/Build/Products/Release/Readout.app"
   end
 
