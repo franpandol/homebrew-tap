@@ -1,0 +1,12 @@
+name: Test formula
+on: [push, pull_request]
+jobs:
+  install:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew tap franpandol/tap "$GITHUB_WORKSPACE"
+      - run: brew install --build-from-source --verbose franpandol/tap/readout
+      - run: brew test franpandol/tap/readout
+      - run: brew audit --strict --formula franpandol/tap/readout
+      - run: codesign --verify --deep --strict "$(brew --prefix readout)/Readout.app"
