@@ -6,14 +6,20 @@ class Readout < Formula
   license "MIT"
 
   depends_on xcode: ["16.0", :build]
-  depends_on "xcodegen" => :build
   depends_on macos: :sonoma
+
+  # Upstream's prebuilt binary: Homebrew has no Intel bottle and building it from source fails there.
+  resource "xcodegen" do
+    url "https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip"
+    sha256 "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b"
+  end
 
   def install
     system "swift", "build", "--disable-sandbox", "-c", "release"
     bin.install ".build/release/cfsync"
 
-    system "xcodegen", "generate"
+    resource("xcodegen").stage(buildpath/"xcodegen-bin")
+    system buildpath/"xcodegen-bin/bin/xcodegen", "generate"
     xcodebuild "-project", "Readout.xcodeproj", "-scheme", "Readout",
                "-configuration", "Release", "-derivedDataPath", "build",
                "-IDEPackageSupportDisableManifestSandbox=1",
